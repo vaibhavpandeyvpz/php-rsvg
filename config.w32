@@ -2,8 +2,21 @@
 // vim:ft=javascript
 
 ARG_ENABLE("rsvg", "enable rsvg", "no");
+ARG_WITH("rsvg-dir", "librsvg and Cairo installation directory", "no");
 
 if (PHP_RSVG != "no") {
+	var rsvg_dir = PHP_RSVG_DIR == "no" ? PHP_PHP_BUILD : PHP_RSVG_DIR;
+	if (!CHECK_HEADER_ADD_INCLUDE("librsvg/rsvg.h", "CFLAGS_RSVG", rsvg_dir + "\\include\\librsvg-2.0") ||
+		!CHECK_HEADER_ADD_INCLUDE("cairo.h", "CFLAGS_RSVG", rsvg_dir + "\\include\\cairo") ||
+		!CHECK_HEADER_ADD_INCLUDE("glib.h", "CFLAGS_RSVG", rsvg_dir + "\\include\\glib-2.0") ||
+		!CHECK_HEADER_ADD_INCLUDE("glibconfig.h", "CFLAGS_RSVG", rsvg_dir + "\\lib\\glib-2.0\\include") ||
+		!CHECK_HEADER_ADD_INCLUDE("gdk-pixbuf/gdk-pixbuf.h", "CFLAGS_RSVG", rsvg_dir + "\\include\\gdk-pixbuf-2.0") ||
+		!CHECK_LIB("rsvg-2.lib", "rsvg", rsvg_dir + "\\lib") ||
+		!CHECK_LIB("cairo.lib", "rsvg", rsvg_dir + "\\lib") ||
+		!CHECK_LIB("glib-2.0.lib", "rsvg", rsvg_dir + "\\lib") ||
+		!CHECK_LIB("gobject-2.0.lib", "rsvg", rsvg_dir + "\\lib")) {
+		ERROR("rsvg requires librsvg, Cairo, GLib and GDK-PixBuf headers and libraries; use --with-rsvg-dir");
+	}
 	EXTENSION("rsvg", "rsvg.c");
 	AC_DEFINE('HAVE_RSVG', 1 , 'whether rsvg is enabled');
 	PHP_INSTALL_HEADERS("ext/rsvg/", "php_rsvg.h");

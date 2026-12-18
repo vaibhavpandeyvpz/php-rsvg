@@ -20,6 +20,10 @@
 #include "cairo-svg.h"
 #include <stdint.h>
 
+#ifndef ZEND_PARSE_PARAMS_THROW
+# define ZEND_PARSE_PARAMS_THROW 0
+#endif
+
 #if HAVE_RSVG
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_rsvg_convert, 0, 0, 3)
