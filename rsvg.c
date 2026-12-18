@@ -14,7 +14,6 @@
 #include "zend_exceptions.h"
 #include "ext/standard/info.h"
 #include "librsvg/rsvg.h"
-#include "librsvg/rsvg-cairo.h"
 #include "cairo-ps.h"
 #include "cairo-pdf.h"
 #include "cairo-svg.h"

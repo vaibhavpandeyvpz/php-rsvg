@@ -147,12 +147,13 @@ jobs:
       - name: Verify extension loads
         shell: pwsh
         run: |
-          $build = "$env:RUNNER_TEMP\rsvg-build"
+          $php = Get-Item "$env:RUNNER_TEMP\rsvg-build\*\php-bin\php.exe" -ErrorAction Stop
+          $build = $php.Directory.Parent.FullName
           $extension = Get-ChildItem -Path $build -Filter php_rsvg.dll -Recurse -File | Select-Object -First 1
           if ($null -eq $extension) {
             throw 'Compiled rsvg extension not found'
           }
-          & "$build\php-bin\php.exe" -n -d "extension=$($extension.FullName)" --ri rsvg 2>&1 | Tee-Object -FilePath "$build\extension.log"
+          & $php.FullName -n -d "extension=$($extension.FullName)" --ri rsvg 2>&1 | Tee-Object -FilePath "$build\extension.log"
           if ($LASTEXITCODE -ne 0) {
             throw 'Compiled rsvg extension failed to load'
           }
@@ -163,10 +164,10 @@ jobs:
         with:
           name: test-failures-windows-php-${{ matrix.php }}
           path: |
-            ${{ runner.temp }}/rsvg-build/tests/*.diff
-            ${{ runner.temp }}/rsvg-build/tests/*.exp
-            ${{ runner.temp }}/rsvg-build/tests/*.log
-            ${{ runner.temp }}/rsvg-build/tests/*.out
-            ${{ runner.temp }}/rsvg-build/build-*.txt
-            ${{ runner.temp }}/rsvg-build/extension.log
+            ${{ runner.temp }}/rsvg-build/*/tests/*.diff
+            ${{ runner.temp }}/rsvg-build/*/tests/*.exp
+            ${{ runner.temp }}/rsvg-build/*/tests/*.log
+            ${{ runner.temp }}/rsvg-build/*/tests/*.out
+            ${{ runner.temp }}/rsvg-build/*/build-*.txt
+            ${{ runner.temp }}/rsvg-build/*/extension.log
           if-no-files-found: ignore
