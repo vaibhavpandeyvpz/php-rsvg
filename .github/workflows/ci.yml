@@ -129,7 +129,11 @@ jobs:
         shell: pwsh
         run: |
           "RSVG_DEPENDENCIES=$env:RUNNER_TEMP\gtk" >> $env:GITHUB_ENV
-          "$env:RUNNER_TEMP\gtk\bin" >> $env:GITHUB_PATH
+          $gtkBin = "$env:RUNNER_TEMP\gtk\bin"
+          # The Windows builder rebuilds PATH from the user and machine settings.
+          $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          [Environment]::SetEnvironmentVariable('Path', "$gtkBin;$userPath", 'User')
+          $gtkBin >> $env:GITHUB_PATH
 
       - name: Build extension and run PHPT tests
         uses: php/php-windows-builder/extension@227d3cb94e4fd9e9ab9459020df2394ee9a00eb4 # v1
